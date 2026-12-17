@@ -71,6 +71,8 @@ claude-share{flex:none}
   .hero .in{padding:16px 16px 12px}
   .hero h1{font-size:24px}
   .hero p{font-size:15px;margin:6px 0 10px}
+  .has-reels .hero h1,.has-reels .hero p{display:none}
+  .has-reels .hero .in{padding:10px 16px}
   .composer{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--land);border-top:1.5px solid var(--line);padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -6px 20px rgba(13,28,36,.12)}
   .quick{flex-wrap:nowrap;gap:8px}
   .quick input{flex:1 1 auto;height:48px;font-size:16px;border-radius:24px;padding:0 18px}
@@ -108,7 +110,7 @@ claude-share{flex:none}
 .newf{color:var(--mag)}
 .sep{height:1.5px;background:var(--line);margin:12px 10px}
 .hint{font-size:13px;color:var(--soft);margin:14px 10px 0}
-@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 0 40px}.side .fl{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;padding:0 16px;margin:0;scroll-padding-inline:16px}.side .fl::-webkit-scrollbar{display:none}.fi{width:auto;flex:none;border-color:var(--line);border-radius:99px;min-height:40px;padding:0 14px;gap:8px}.fi .nm{flex:none;overflow:visible}.fi .ct{flex:none}.sep,.hint,.side h2{display:none}.side{display:flex;flex-direction:column;gap:8px}main{padding:0 16px}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 0 40px}.side .fl{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;padding:0 16px;margin:0;scroll-padding-inline:16px}.side .fl::-webkit-scrollbar{display:none}.fi{width:auto;flex:none;border-color:var(--line);border-radius:99px;min-height:40px;padding:0 14px;gap:8px}.fi .nm{flex:none;overflow:visible}.fi .ct{flex:none}.side .fl li{flex:none;display:flex}.sep,.hint,.side h2{display:none}.side{display:flex;flex-direction:column;gap:8px}main{padding:0 16px}}
 </style>
 <div class="wrap">
 <aside class="side">
@@ -451,6 +453,7 @@ function renderGrid(l){
 }
 function render(){
   if(view!=='all'&&view!=='fav'&&view!=='none'&&!fById(view)&&mode!=='init') view='all';
+  document.body.classList.toggle('has-reels',reels.length>0);
   renderSide();renderChips();
   const l=filtered();
   renderHead(l);renderGrid(l);
