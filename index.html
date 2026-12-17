@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Moje rolki">
+<meta name="theme-color" content="#bfe3ee">
+<title>Moje rolki</title>
+<meta name="claude:search" content="Aplikacja do zapisywania linków do krótkich filmów i rolek z TikToka, Instagrama, YouTube Shorts, Facebooka, X i innych serwisów. Wklejasz link, a aplikacja rozpoznaje platformę i autora; rolki układasz w kolorowe foldery, oznaczasz tagami, ulubionymi i notatkami, możesz też dołączyć własny plik wideo lub miniaturę. Przypomina zakładki lub tablicę inspiracji w stylu Pinteresta, z siatką kart i listą folderów; na telefonie ma pole do wklejania na dole ekranu i menu akcji wysuwane od dołu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--land:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--ink:light-dark(#13242e,#e6efe9);--soft:light-dark(#56656b,#9fb3b8);--line:light-dark(#d9dccb,#23414d);--card:light-dark(#fff,#112631);--brown:light-dark(#a8551b,#e08a4a);--mag:light-dark(#d6127e,#ff4fa8);--magink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+html{-webkit-text-size-adjust:100%}
+button,a,select,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--mag);border-color:var(--mag);color:var(--magink)}
+.ico{width:40px;height:40px;border-radius:8px;border:0;background:transparent;display:inline-grid;place-items:center;color:var(--soft)}
+.ico:hover{background:var(--sea);color:var(--ink)}
+.ico svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--land);border-bottom:1.5px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;padding:10px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
+.top .help{flex:none}
+claude-share{flex:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;white-space:nowrap}
+.logo i{width:22px;height:30px;border-radius:5px;background:var(--mag);display:inline-block;position:relative}
+.logo i::after{content:"";position:absolute;left:8px;top:10px;border-left:8px solid #fff;border-block:5px solid transparent}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:0 12px;max-width:520px;margin-inline-start:auto}
+.search input{border:0;background:transparent;height:42px;width:100%;font-size:16px;outline:0}
+.search svg{width:18px;color:var(--soft);flex:none}
+@media(max-width:600px){.top .in{flex-wrap:wrap;padding-bottom:8px}.search{order:3;flex-basis:100%;max-width:none}.logo{flex:1}#addBtn{padding:0 14px}}
+</style>
+<header class="top"><div class="in">
+  <div class="logo"><i></i>Moje rolki</div>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Szukaj po tytule, autorze, tagu…" aria-label="Szukaj"></label>
+  <button class="ico help" id="helpBtn" title="Jak używać na iPhonie" aria-label="Pomoc: jak używać na iPhonie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
+  <button class="btn pri" id="addBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Dodaj</button>
+  <claude-share></claude-share>
+</div></header>
+
+<style>
+.hero{background:var(--sea);border-bottom:1.5px solid var(--line)}
+.hero .in{max-width:1240px;margin:auto;padding:28px 20px 22px}
+.hero h1{font-size:clamp(28px,4.4vw,44px);max-width:20ch}
+.hero p{margin:8px 0 18px;color:var(--soft);max-width:62ch}
+.quick{display:flex;gap:10px;flex-wrap:wrap}
+.quick input{flex:1 1 320px;height:54px;border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:0 16px;font-size:17px}
+.quick .btn{height:54px;font-size:17px}
+.qmsg{min-height:22px;margin-top:8px;font-size:14px;color:var(--soft)}
+.qmsg.err{color:var(--mag);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip b{font-weight:400;opacity:.7}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tiplink{border:0;background:none;padding:0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:15px;min-height:32px}
+@media(max-width:600px){
+  .hero .in{padding:16px 16px 12px}
+  .hero h1{font-size:24px}
+  .hero p{font-size:15px;margin:6px 0 10px}
+  .composer{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--land);border-top:1.5px solid var(--line);padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -6px 20px rgba(13,28,36,.12)}
+  .quick{flex-wrap:nowrap;gap:8px}
+  .quick input{flex:1 1 auto;height:48px;font-size:16px;border-radius:24px;padding:0 18px}
+  .quick .btn{height:48px;font-size:16px;border-radius:24px;padding:0 16px}
+  .qmsg{min-height:0;margin-top:0}
+  .qmsg:not(:empty){margin-top:6px}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+</style>
+<section class="hero"><div class="in">
+  <h1>Zapisuj rolki, zanim znikną w feedzie</h1>
+  <p>W TikToku czy Instagramie stuknij „Kopiuj link”, a potem wklej go tutaj. Platforma i autor rozpoznają się same, a rolka trafi do otwartego folderu. <button class="tiplink" type="button" data-help>Jak to zrobić na iPhonie?</button></p>
+  <div class="composer" id="composer">
+    <form class="quick" id="quick" autocomplete="off">
+      <input id="qurl" type="url" inputmode="url" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wklej link do rolki…" aria-label="Link do rolki">
+      <button class="btn pri" type="submit">Zapisz</button>
+    </form>
+    <div class="qmsg" id="qmsg" aria-live="polite"></div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filtr platform"></div>
+</div></section>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:22px 20px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
+.side h2{font-size:13px;color:var(--soft);font-weight:600;margin:0 0 8px 10px}
+.fl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:2px}
+.fi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid transparent;background:none;width:100%;text-align:start;font-weight:600}
+.fi:hover{background:var(--sea)}
+.fi[aria-current=true]{background:var(--ink);color:var(--land)}
+.fi.drop{border-color:var(--mag);border-style:dashed;background:var(--sea)}
+.fi .dot{width:12px;height:12px;border-radius:3px;flex:none}
+.fi .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .ct{font-weight:400;font-size:14px;opacity:.7}
+.fi svg{width:16px;flex:none}
+.newf{color:var(--mag)}
+.sep{height:1.5px;background:var(--line);margin:12px 10px}
+.hint{font-size:13px;color:var(--soft);margin:14px 10px 0}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 0 40px}.side .fl{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;padding:0 16px;margin:0;scroll-padding-inline:16px}.side .fl::-webkit-scrollbar{display:none}.fi{width:auto;flex:none;border-color:var(--line);border-radius:99px;min-height:40px;padding:0 14px;gap:8px}.fi .nm{flex:none;overflow:visible}.fi .ct{flex:none}.sep,.hint,.side h2{display:none}.side{display:flex;flex-direction:column;gap:8px}main{padding:0 16px}}
+</style>
+<div class="wrap">
+<aside class="side">
+  <h2>Widoki</h2>
+  <ul class="fl" id="views"></ul>
+  <div class="sep"></div>
+  <h2>Foldery</h2>
+  <ul class="fl" id="folders"></ul>
+  <p class="hint">Przeciągnij kartę na folder, żeby ją przenieść.</p>
+</aside>
+
+<style>
+.mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mh h2{font-size:clamp(24px,3vw,32px);display:flex;align-items:center;gap:10px}
+.mh h2 .dot{width:16px;height:16px;border-radius:4px}
+.mh .n{color:var(--soft);font-size:15px}
+.mh .sp{flex:1}
+.mh select{height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);padding:0 8px;font-size:15px}
+.st{font-size:13px;color:var(--soft);margin:-8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.card.drag{opacity:.4}
+.card.flash{outline:3px solid var(--mag)}
+.poster{aspect-ratio:3/4;position:relative;display:block;background:var(--pc);color:var(--pf);text-decoration:none;overflow:hidden}
+.poster img,.poster video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.poster .pn{position:absolute;left:14px;top:12px;font-weight:800;font-size:22px;letter-spacing:-.01em}
+.poster .au{position:absolute;left:14px;bottom:12px;right:14px;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+.poster .pl{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;border:2.5px solid currentColor;display:grid;place-items:center;opacity:.85}
+.poster .pl::after{content:"";margin-left:6px;border-left:18px solid currentColor;border-block:11px solid transparent}
+.poster .lines{position:absolute;inset:0;background:repeating-linear-gradient(-35deg,transparent 0 14px,rgba(255,255,255,.07) 14px 16px)}
+.poster .badge{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+.poster .fav{position:absolute;right:10px;bottom:10px;color:#ffd23f;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.meta{padding:12px 14px 4px;flex:1}
+.meta h3{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.note{font-size:14px;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tag{border:0;background:var(--sea);border-radius:6px;font-size:13px;padding:2px 8px;min-height:26px}
+.acts{display:flex;align-items:center;gap:2px;padding:2px 6px 8px}
+.acts .fn{flex:1;font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px;padding-inline-start:8px;overflow:hidden;white-space:nowrap}
+.acts .fn i{width:9px;height:9px;border-radius:2px;flex:none}
+.acts .fn span{overflow:hidden;text-overflow:ellipsis}
+.acts .ico{width:40px;height:40px}
+.acts .on{color:#e0a100}
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{border-radius:12px}
+  .poster .pn{font-size:17px;left:10px;top:9px}
+  .poster .au{font-size:13px;left:10px;bottom:9px}
+  .poster .pl{width:46px;height:46px}
+  .meta{padding:9px 10px 0}
+  .meta h3{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note{display:none}
+  .tags{flex-wrap:nowrap;overflow:hidden}
+  .acts{padding:0 2px 4px}
+  .acts .fn{display:none}
+  .acts .open{display:none}
+  .acts{justify-content:flex-end}
+  .mh{margin-bottom:12px}
+  .mh select{height:38px}
+}
+.empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center}
+.empty h3{font-size:22px;margin-bottom:6px}
+.empty p{color:var(--soft);margin:0 auto 16px;max-width:46ch}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style>
+<main>
+  <div class="mh" id="mh"></div>
+  <div class="st" id="st" aria-live="polite">Wczytywanie zapisanych rolek…</div>
+  <div class="grid" id="grid"></div>
+</main>
+</div>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--land);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(13,28,36,.55)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h2{font-size:24px}
+.fld{display:grid;gap:5px;font-size:14px;font-weight:600}
+.fld input,.fld select,.fld textarea{font-size:16px;font-weight:400;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:44px}
+.fld textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.det{font-size:13px;color:var(--soft);font-weight:400}
+.dbar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:8px;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.prev{max-height:160px;border-radius:10px;display:block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--mag);font-weight:800;min-height:36px;padding:0 8px;filter:brightness(1.4)}
+.sheet h2{font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.sheet .sub{margin-top:-8px}
+.al{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.al button,.al a{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;text-decoration:none;text-align:start}
+.al button:active,.al a:active{background:var(--sea)}
+.al svg{width:22px;height:22px;flex:none;color:var(--soft)}
+.al .dot{width:14px;height:14px;border-radius:4px;flex:none}
+.al .chk{margin-inline-start:auto;color:var(--mag);font-weight:800}
+.al .danger,.al .danger svg{color:var(--mag)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--mag);color:#fff;font-weight:800;display:grid;place-items:center}
+.steps b{display:block}
+.steps span{color:var(--soft);font-size:15px}
+@media(max-width:600px){
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
+  dialog form,dialog .sheetin{padding:18px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom))}
+  dialog form::before,dialog .sheetin::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center;margin:-6px auto 2px;display:block}
+  .dbar{position:sticky;bottom:0;background:var(--land);padding-top:8px}
+  .dbar .btn{flex:1;justify-content:center}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content}
+}
+.sheetin{padding:22px;display:grid;gap:14px}
+</style>
+
+<dialog id="rd"><form id="rf" method="dialog">
+  <h2 id="rdt">Nowa rolka</h2>
+  <label class="fld">Link do rolki<input id="f_url" type="url" required placeholder="https://…"><span class="det" id="f_det"></span></label>
+  <label class="fld">Tytuł<input id="f_title" placeholder="np. Przepis na ramen w 15 minut"></label>
+  <div class="two">
+    <label class="fld">Autor<input id="f_author" placeholder="@konto"></label>
+    <label class="fld">Folder<select id="f_folder"></select></label>
+  </div>
+  <label class="fld">Tagi <span class="det">oddziel przecinkami</span><input id="f_tags" placeholder="gotowanie, szybkie"></label>
+  <label class="fld">Notatka<textarea id="f_note" placeholder="Co w niej jest ciekawego?"></textarea></label>
+  <label class="fld" id="f_filebox">Okładka lub własny film <span class="det">np. zrzut ekranu z rolki, do 32 MB</span><input id="f_file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime"><span id="f_prev"></span></label>
+  <div class="dbar"><button type="button" class="btn" data-close>Anuluj</button><button class="btn pri" id="f_save">Zapisz</button></div>
+</form></dialog>
+
+<dialog id="fd"><form id="ff" method="dialog">
+  <h2 id="fdt">Nowy folder</h2>
+  <label class="fld">Nazwa<input id="ff_name" required maxlength="40" placeholder="np. Przepisy"></label>
+  <div class="fld">Kolor<div class="sw" id="ff_sw"></div></div>
+  <div class="dbar"><button type="button" class="btn" data-close>Anuluj</button><button class="btn pri">Zapisz</button></div>
+</form></dialog>
+
+<dialog id="cd"><form id="cf" method="dialog">
+  <h2 id="cdt">Na pewno?</h2>
+  <p id="cdm" style="margin:0"></p>
+  <div class="dbar"><button type="button" class="btn" data-close>Anuluj</button><button class="btn pri" id="cdo">Usuń</button></div>
+</form></dialog>
+
+<dialog id="as" class="sheet"><div class="sheetin">
+  <h2 id="as_t"></h2>
+  <p class="sub" id="as_s"></p>
+  <ul class="al" id="as_l"></ul>
+  <div class="dbar"><button type="button" class="btn" data-close>Zamknij</button></div>
+</div></dialog>
+
+<dialog id="hd" class="sheet"><div class="sheetin">
+  <h2>Moje rolki na iPhonie</h2>
+  <ol class="steps">
+    <li><div><b>Dodaj ikonę na ekran początkowy</b><span>Otwórz tę stronę w Safari (będąc zalogowanym w claude.ai), stuknij przycisk Udostępnij (kwadrat ze strzałką), a potem „Do ekranu początkowego”. Od teraz otwierasz Moje rolki jak zwykłą aplikację.</span></div></li>
+    <li><div><b>Skopiuj link do rolki</b><span>TikTok: Udostępnij → Kopiuj link. Instagram: ikona samolotu → Kopiuj link. YouTube Shorts: Udostępnij → Kopiuj link.</span></div></li>
+    <li><div><b>Wklej i zapisz</b><span>Wróć tutaj, przytrzymaj pole „Wklej link do rolki…” na dole ekranu, wybierz „Wklej” i stuknij Zapisz. Rolka trafi do folderu, który masz otwarty.</span></div></li>
+    <li><div><b>Porządkuj</b><span>Stuknij ⋯ na karcie, żeby przenieść rolkę do folderu, edytować ją albo dodać zrzut ekranu jako okładkę.</span></div></li>
+  </ol>
+  <div class="dbar"><button type="button" class="btn pri" data-close>Rozumiem</button></div>
+</div></dialog>
+
+<div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button id="tbtn" type="button"></button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const P={
+  tiktok:{n:'TikTok',c:'#121212',f:'#25f4ee'},
+  instagram:{n:'Instagram',c:'#c72f74',f:'#fff'},
+  youtube:{n:'YouTube Shorts',c:'#d9002a',f:'#fff'},
+  facebook:{n:'Facebook',c:'#1666d8',f:'#fff'},
+  x:{n:'X',c:'#26292d',f:'#fff'},
+  pinterest:{n:'Pinterest',c:'#b5121b',f:'#fff'},
+  snapchat:{n:'Snapchat',c:'#f5e900',f:'#111'},
+  other:{n:'Inne',c:'#a8551b',f:'#fff'}
+};
+const COLORS=['#d6127e','#1f7a8c','#a8551b','#3b7d3b','#e0a100','#5a4fcf','#13242e'];
+const I={
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  all:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h5l1 3h6l1-3h5M5 5h14l2 8v6H3v-6z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>'
+};
+
+let reels=[],folders=[],view='all',plat='',q='',sort='new';
+let mode='init',db=null,uid=null,assets=null;
+const LS='moje-rolki-v1';
+
+/* ---------- parsowanie linków ---------- */
+function parse(raw){
+  let s=String(raw||'').trim();
+  const m=s.match(/https?:\/\/\S+/i); if(m) s=m[0];
+  else if(/^[\w.-]+\.[a-z]{2,}\//i.test(s)) s='https://'+s;
+  let u; try{u=new URL(s)}catch{return null}
+  if(!/^https?:$/.test(u.protocol)) return null;
+  u.protocol='https:';
+  const h=u.hostname.toLowerCase().replace(/^(www|m|mobile|vm|vt)\./,'');
+  const seg=u.pathname.split('/').filter(Boolean);
+  let p='other',author='';
+  if(/(^|\.)tiktok\.com$/.test(h)){p='tiktok';const a=seg.find(x=>x.startsWith('@'));if(a)author=a}
+  else if(/(^|\.)instagram\.com$/.test(h)){p='instagram';if(seg[0]&&!['reel','reels','p','tv','stories'].includes(seg[0]))author='@'+seg[0];if(seg[0]==='stories'&&seg[1])author='@'+seg[1]}
+  else if(/(^|\.)(youtube\.com|youtu\.be)$/.test(h)){p='youtube';const a=seg.find(x=>x.startsWith('@'));if(a)author=a}
+  else if(/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(h)){p='facebook'}
+  else if(/(^|\.)(x\.com|twitter\.com)$/.test(h)){p='x';if(seg[0]&&seg[1]==='status')author='@'+seg[0]}
+  else if(/(^|\.)pinterest\.[a-z.]+$|^pin\.it$/.test(h)){p='pinterest'}
+  else if(/(^|\.)snapchat\.com$/.test(h)){p='snapchat';const a=seg.indexOf('add');if(a>-1&&seg[a+1])author='@'+seg[a+1]}
+  ['utm_source','utm_medium','utm_campaign','igsh','igshid','si','is_from_webapp','sender_device','_r','_t'].forEach(k=>u.searchParams.delete(k));
+  return {url:u.href,platform:p,author:decodeURIComponent(author)};
+}
+const autoTitle=(p,a)=>'Rolka z '+P[p].n+(a?' · '+a:'');
+const tagsOf=s=>[...new Set(String(s||'').split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean))].slice(0,12);
+const fmtDate=t=>{try{return new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'numeric'})}catch{return''}};
+const plural=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
+
+/* ---------- magazyn ---------- */
+const rPath=id=>'data/users/'+uid+'/'+id;
+const fPath=id=>'data/users/'+uid+'/lists/folders/'+id;
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');reels=Array.isArray(d.reels)?d.reels:[];folders=Array.isArray(d.folders)?d.folders:[]}catch{}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({reels,folders}))}catch{}}
+function fail(e){console.error(e);toast('Nie udało się zapisać zmian. Spróbuj ponownie.')}
+const clean=o=>JSON.parse(JSON.stringify(o));
+async function putReel(r){
+  const i=reels.findIndex(x=>x.id===r.id); if(i>-1) reels[i]=r; else reels.push(r);
+  render();
+  if(mode==='db'){try{await db.doc(rPath(r.id)).set(clean(r))}catch(e){fail(e)}} else lsSave();
+}
+async function delReel(id){
+  reels=reels.filter(x=>x.id!==id); render();
+  if(mode==='db'){try{await db.doc(rPath(id)).delete()}catch(e){fail(e)}} else lsSave();
+}
+async function putFolder(f){
+  const i=folders.findIndex(x=>x.id===f.id); if(i>-1) folders[i]=f; else folders.push(f);
+  render();
+  if(mode==='db'){try{await db.doc(fPath(f.id)).set(clean(f))}catch(e){fail(e)}} else lsSave();
+}
+async function delFolder(id){
+  folders=folders.filter(x=>x.id!==id);
+  const moved=reels.filter(r=>r.folder===id);
+  if(view===id) view='all';
+  for(const r of moved) await putReel({...r,folder:''});
+  render();
+  if(mode==='db'){try{await db.doc(fPath(id)).delete()}catch(e){fail(e)}} else lsSave();
+}
+function status(t){$('#st').textContent=t||''}
+
+/* ---------- widok ---------- */
+const fById=id=>folders.find(f=>f.id===id);
+function filtered(){
+  let l=reels.slice();
+  if(view==='fav') l=l.filter(r=>r.fav);
+  else if(view==='none') l=l.filter(r=>!r.folder||!fById(r.folder));
+  else if(view!=='all') l=l.filter(r=>r.folder===view);
+  if(plat) l=l.filter(r=>r.platform===plat);
+  const s=q.trim().toLowerCase();
+  if(s){
+    const terms=s.split(/\s+/);
+    l=l.filter(r=>{
+      const hay=[r.title,r.author,r.note,r.url,P[r.platform]?.n,...(r.tags||[]).map(t=>'#'+t),fById(r.folder)?.name].join(' ').toLowerCase();
+      return terms.every(t=>hay.includes(t));
+    });
+  }
+  if(sort==='new') l.sort((a,b)=>(b.created||0)-(a.created||0));
+  else if(sort==='old') l.sort((a,b)=>(a.created||0)-(b.created||0));
+  else l.sort((a,b)=>String(a.title).localeCompare(String(b.title),'pl'));
+  return l;
+}
+function inView(){
+  if(view==='fav') return reels.filter(r=>r.fav);
+  if(view==='none') return reels.filter(r=>!r.folder||!fById(r.folder));
+  if(view==='all') return reels;
+  return reels.filter(r=>r.folder===view);
+}
+function renderSide(){
+  const none=reels.filter(r=>!r.folder||!fById(r.folder)).length;
+  const v=[['all','Wszystkie',I.all,reels.length],['fav','Ulubione',I.star,reels.filter(r=>r.fav).length],['none','Bez folderu',I.inbox,none]];
+  $('#views').innerHTML=v.map(([id,n,ic,c])=>`<li><button class="fi" data-view="${id}" ${id==='none'?'data-drop=""':''} aria-current="${view===id}">${ic}<span class="nm">${n}</span><span class="ct">${c}</span></button></li>`).join('');
+  const fs=folders.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'pl'));
+  $('#folders').innerHTML=fs.map(f=>`<li><button class="fi" data-view="${esc(f.id)}" data-drop="${esc(f.id)}" aria-current="${view===f.id}"><span class="dot" style="background:${esc(f.color||COLORS[0])}"></span><span class="nm">${esc(f.name)}</span><span class="ct">${reels.filter(r=>r.folder===f.id).length}</span></button></li>`).join('')
+    +`<li><button class="fi newf" id="newF">${I.plus}<span class="nm">Nowy folder</span></button></li>`;
+}
+function renderChips(){
+  const base=inView();
+  const cnt={};base.forEach(r=>cnt[r.platform]=(cnt[r.platform]||0)+1);
+  const keys=Object.keys(P).filter(k=>cnt[k]);
+  if(plat&&!cnt[plat]) plat='';
+  $('#chips').innerHTML=keys.length<1?'':`<button class="chip" data-plat="" aria-pressed="${!plat}">Wszystkie platformy <b>${base.length}</b></button>`+
+    keys.map(k=>`<button class="chip" data-plat="${k}" aria-pressed="${plat===k}"><i style="background:${P[k].c}"></i>${P[k].n} <b>${cnt[k]}</b></button>`).join('');
+}
+function renderHead(l){
+  const f=fById(view);
+  const name=view==='all'?'Wszystkie rolki':view==='fav'?'Ulubione':view==='none'?'Bez folderu':f?f.name:'Folder';
+  const dot=f?`<span class="dot" style="background:${esc(f.color)}"></span>`:'';
+  $('#mh').innerHTML=`<h2>${dot}<span>${esc(name)}</span></h2><span class="n">${l.length} ${plural(l.length,'rolka','rolki','rolek')}</span><span class="sp"></span>`+
+    (f?`<button class="ico" id="renF" title="Zmień nazwę lub kolor" aria-label="Zmień nazwę folderu">${I.edit}</button><button class="ico" id="delF" title="Usuń folder" aria-label="Usuń folder">${I.del}</button>`:'')+
+    `<select id="sort" aria-label="Sortowanie"><option value="new">Najnowsze</option><option value="old">Najstarsze</option><option value="az">Tytuł A–Z</option></select>`;
+  $('#sort').value=sort;
+}
+function media(r){
+  if(!r.asset||!r.asset.id) return '';
+  const src='/_blob/'+encodeURIComponent(r.asset.id);
+  return String(r.asset.type||'').startsWith('video')?`<video src="${esc(src)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(src)}" alt="" loading="lazy">`;
+}
+function card(r){
+  const p=P[r.platform]||P.other, m=media(r), isVid=m.startsWith('<video');
+  const fo=fById(r.folder);
+  const inner=m?m+`<span class="badge">${esc(p.n)}</span>`:`<span class="lines"></span><span class="pn">${esc(p.n)}</span><span class="pl"></span><span class="au">${esc(r.author||'')}</span>`;
+  const poster=isVid?`<div class="poster" style="--pc:${p.c};--pf:${p.f}">${inner}</div>`:`<a class="poster" href="${esc(r.url)}" target="_blank" rel="noopener" style="--pc:${p.c};--pf:${p.f}" aria-label="Otwórz rolkę ${esc(r.title)}">${inner}${r.fav?'<span class="fav">★</span>':''}</a>`;
+  const sub=[p.n,r.author,fmtDate(r.created)].filter(Boolean).map(esc).join(' · ');
+  return `<article class="card" draggable="true" data-id="${esc(r.id)}">${poster}
+  <div class="meta"><h3>${esc(r.title||autoTitle(r.platform,r.author))}</h3><p class="sub">${sub}</p>${r.note?`<p class="note">${esc(r.note)}</p>`:''}${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}</div>
+  <div class="acts"><span class="fn">${fo?`<i style="background:${esc(fo.color||COLORS[0])}"></i><span>${esc(fo.name)}</span>`:'<span>Bez folderu</span>'}</span>
+  <button class="ico ${r.fav?'on':''}" data-act="fav" title="${r.fav?'Usuń z ulubionych':'Dodaj do ulubionych'}" aria-label="Ulubione" aria-pressed="${!!r.fav}">${r.fav?I.star:I.starO}</button>
+  <a class="ico open" href="${esc(r.url)}" target="_blank" rel="noopener" title="Otwórz w serwisie" aria-label="Otwórz w serwisie">${I.open}</a>
+  <button class="ico" data-act="more" title="Więcej: przenieś, edytuj, usuń" aria-label="Więcej opcji" aria-haspopup="dialog">${I.more}</button></div></article>`;
+}
+function renderGrid(l){
+  if(mode==='init'){$('#grid').innerHTML='';return}
+  if(!reels.length){
+    $('#grid').innerHTML=`<div class="empty"><h3>Tu będą Twoje rolki</h3><p>W TikToku lub Instagramie stuknij „Kopiuj link”, wróć tutaj i wklej go w pole do wklejania. Możesz też wstawić kilka przykładowych rolek, żeby zobaczyć, jak to działa.</p><div class="row"><button class="btn pri" data-help>Jak to zrobić na iPhonie</button><button class="btn" data-empty="demo">Wstaw przykłady</button></div></div>`;
+    return;
+  }
+  if(!l.length){
+    $('#grid').innerHTML=`<div class="empty"><h3>${q||plat?'Nic nie pasuje':'Ten widok jest pusty'}</h3><p>${q||plat?'Zmień wyszukiwanie lub filtr platformy.':'Przeciągnij tu rolki albo wklej link, gdy ten folder jest otwarty.'}</p>${q||plat?'<div class="row"><button class="btn" data-empty="clear">Wyczyść filtry</button></div>':''}</div>`;
+    return;
+  }
+  $('#grid').innerHTML=l.map(card).join('');
+}
+function render(){
+  if(view!=='all'&&view!=='fav'&&view!=='none'&&!fById(view)&&mode!=='init') view='all';
+  renderSide();renderChips();
+  const l=filtered();
+  renderHead(l);renderGrid(l);
+}
+
+/* ---------- toast ---------- */
+let tT=null,tFn=null;
+function toast(msg,label,fn){
+  $('#tmsg').textContent=msg;
+  const b=$('#tbtn'); b.hidden=!label; b.textContent=label||''; tFn=fn||null;
+  $('#toast').hidden=false; clearTimeout(tT); tT=setTimeout(()=>$('#toast').hidden=true,6000);
+}
+$('#tbtn').addEventListener('click',()=>{$('#toast').hidden=true;tFn&&tFn()});
+
+/* ---------- dialog rolki ---------- */
+let editing=null,pendingFile=null;
+const curFolder=()=>(view!=='all'&&view!=='fav'&&view!=='none'&&fById(view))?view:'';
+function folderOpts(sel){
+  return `<option value="">Bez folderu</option>`+folders.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'pl')).map(f=>`<option value="${esc(f.id)}" ${sel===f.id?'selected':''}>${esc(f.name)}</option>`).join('')+`<option value="__new">+ Nowy folder…</option>`;
+}
+function detInfo(){
+  const p=parse($('#f_url').value);
+  $('#f_det').textContent=$('#f_url').value.trim()?(p?'Rozpoznano: '+P[p.platform].n+(p.author?' · '+p.author:''):'To nie wygląda na poprawny link'):'';
+  return p;
+}
+function openReel(r,pre){
+  editing=r||null;pendingFile=null;
+  $('#rdt').textContent=r?'Edytuj rolkę':'Nowa rolka';
+  $('#f_url').value=r?r.url:(pre||'');
+  $('#f_title').value=r?r.title||'':'';
+  $('#f_author').value=r?r.author||'':'';
+  $('#f_tags').value=r?(r.tags||[]).join(', '):'';
+  $('#f_note').value=r?r.note||'':'';
+  $('#f_folder').innerHTML=folderOpts(r?r.folder:curFolder());
+  $('#f_file').value='';
+  $('#f_filebox').hidden=!assets;
+  $('#f_prev').innerHTML=r&&r.asset?'<span class="det">Dołączono plik. Wybierz nowy, by go podmienić.</span>':'';
+  detInfo();
+  if(!r&&pre){const p=parse(pre);if(p&&!$('#f_author').value)$('#f_author').value=p.author}
+  $('#rd').showModal();
+  (r||pre?$('#f_title'):$('#f_url')).focus();
+}
+$('#f_url').addEventListener('input',()=>{const p=detInfo();if(p&&!editing&&!$('#f_author').value)$('#f_author').value=p.author});
+$('#f_folder').addEventListener('change',e=>{if(e.target.value==='__new'){e.target.value='';openFolder(null,id=>{$('#f_folder').innerHTML=folderOpts(id)})}});
+$('#f_file').addEventListener('change',e=>{
+  const f=e.target.files[0];pendingFile=null;$('#f_prev').innerHTML='';
+  if(!f) return;
+  if(f.size>32*1024*1024){$('#f_prev').innerHTML='<span class="det">Plik jest większy niż 32 MB.</span>';e.target.value='';return}
+  pendingFile=f;const u=URL.createObjectURL(f);
+  $('#f_prev').innerHTML=f.type.startsWith('video')?`<video class="prev" src="${u}" muted playsinline></video>`:`<img class="prev" src="${u}" alt="">`;
+});
+$('#rf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=parse($('#f_url').value);
+  if(!p){$('#f_det').textContent='Wklej poprawny link zaczynający się od https://';$('#f_url').focus();return}
+  const dup=reels.find(r=>r.url===p.url&&(!editing||r.id!==editing.id));
+  if(dup){$('#f_det').textContent='Ten link jest już zapisany: '+(dup.title||'bez tytułu');return}
+  let asset=editing?editing.asset||null:null;
+  if(pendingFile&&assets){
+    const b=$('#f_save');b.disabled=true;b.textContent='Wysyłanie pliku…';
+    try{const a=await assets.upload(pendingFile);asset={id:a.id,type:a.contentType||pendingFile.type}}
+    catch(err){$('#f_prev').innerHTML='<span class="det"></span>';$('#f_prev').firstChild.textContent=(err&&err.message)||'Nie udało się wysłać pliku.';b.disabled=false;b.textContent='Zapisz';return}
+    b.disabled=false;b.textContent='Zapisz';
+  }
+  const fo=$('#f_folder').value==='__new'?'':$('#f_folder').value;
+  const author=$('#f_author').value.trim();
+  const r={...(editing||{}),id:editing?editing.id:uidGen(),url:p.url,platform:p.platform,author,
+    title:$('#f_title').value.trim()||autoTitle(p.platform,author),note:$('#f_note').value.trim(),
+    tags:tagsOf($('#f_tags').value),folder:fo,fav:editing?!!editing.fav:false,asset,created:editing?editing.created:Date.now()};
+  $('#rd').close();
+  await putReel(r);
+  toast(editing?'Zapisano zmiany':'Rolka zapisana');
+  editing=null;
+});
+
+/* ---------- dialog folderu ---------- */
+let fEditing=null,fColor=COLORS[0],fAfter=null;
+function openFolder(f,after){
+  fEditing=f||null;fAfter=after||null;fColor=f?f.color:COLORS[folders.length%COLORS.length];
+  $('#fdt').textContent=f?'Edytuj folder':'Nowy folder';
+  $('#ff_name').value=f?f.name:'';
+  drawSw();$('#fd').showModal();$('#ff_name').focus();
+}
+function drawSw(){$('#ff_sw').innerHTML=COLORS.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="Kolor ${c}" aria-pressed="${c===fColor}"></button>`).join('')}
+$('#ff_sw').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){fColor=b.dataset.c;drawSw()}});
+$('#ff').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#ff_name').value.trim();if(!name) return;
+  const f={id:fEditing?fEditing.id:'f'+uidGen(),name,color:fColor,created:fEditing?fEditing.created:Date.now()};
+  $('#fd').close();
+  await putFolder(f);
+  if(fAfter) fAfter(f.id); else if(!fEditing){view=f.id;render()}
+});
+
+/* ---------- potwierdzenie ---------- */
+let cFn=null;
+function confirmBox(t,m,btn,fn){$('#cdt').textContent=t;$('#cdm').textContent=m;$('#cdo').textContent=btn;cFn=fn;$('#cd').showModal()}
+$('#cf').addEventListener('submit',e=>{e.preventDefault();$('#cd').close();cFn&&cFn()});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+/* ---------- akcje ---------- */
+$('#quick').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=$('#qurl').value, p=parse(v), msg=$('#qmsg');
+  msg.className='qmsg';
+  if(!p){msg.textContent=v.trim()?'To nie wygląda na link. Wklej adres zaczynający się od https://':'Wklej najpierw link do rolki.';msg.className='qmsg err';return}
+  const dup=reels.find(r=>r.url===p.url);
+  if(dup){msg.textContent='Ta rolka jest już zapisana.';highlight(dup.id);return}
+  const r={id:uidGen(),url:p.url,platform:p.platform,author:p.author,title:autoTitle(p.platform,p.author),note:'',tags:[],folder:curFolder(),fav:false,asset:null,created:Date.now()};
+  $('#qurl').value='';
+  if(matchMedia('(max-width:600px)').matches) $('#qurl').blur();
+  msg.textContent='Zapisano: '+P[p.platform].n+(p.author?' · '+p.author:'')+(r.folder?' → '+fById(r.folder).name:'');
+  if(plat&&plat!==p.platform) plat='';
+  await putReel(r);
+  toast('Rolka zapisana. Dodaj tytuł lub tagi?','Uzupełnij',()=>openReel(reels.find(x=>x.id===r.id)));
+});
+function highlight(id){
+  if(!filtered().some(r=>r.id===id)){view='all';plat='';q='';$('#q').value='';render()}
+  const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+  if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)}
+}
+$('#addBtn').addEventListener('click',()=>openReel(null));
+$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-plat]');if(b){plat=b.dataset.plat;render()}});
+document.querySelector('.side').addEventListener('click',e=>{
+  if(e.target.closest('#newF')){openFolder(null);return}
+  const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;plat='';render()}
+});
+$('#mh').addEventListener('change',e=>{if(e.target.id==='sort'){sort=e.target.value;render()}});
+$('#mh').addEventListener('click',e=>{
+  const f=fById(view);if(!f) return;
+  if(e.target.closest('#renF')) openFolder(f);
+  if(e.target.closest('#delF')){
+    const n=reels.filter(r=>r.folder===f.id).length;
+    confirmBox('Usunąć folder „'+f.name+'”?',n?`${n} ${plural(n,'rolka trafi','rolki trafią','rolek trafi')} do widoku „Bez folderu”. Same rolki nie zostaną usunięte.`:'Folder jest pusty.','Usuń folder',()=>delFolder(f.id));
+  }
+});
+$('#grid').addEventListener('click',async e=>{
+  const em=e.target.closest('[data-empty]');
+  if(em){const k=em.dataset.empty;if(k==='add')openReel(null);if(k==='demo')demo();if(k==='clear'){q='';plat='';$('#q').value='';render()}return}
+  const tg=e.target.closest('[data-tag]');
+  if(tg){q='#'+tg.dataset.tag;$('#q').value=q;render();return}
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT') return;
+  const r=reels.find(x=>x.id===b.closest('.card').dataset.id);if(!r) return;
+  const a=b.dataset.act;
+  if(a==='fav') putReel({...r,fav:!r.fav});
+  if(a==='edit') openReel(r);
+  if(a==='more') openActions(r.id);
+});
+async function copyLink(u){try{await navigator.clipboard.writeText(u);toast('Skopiowano link')}catch{toast('Nie udało się skopiować. Link: '+u)}}
+const movedMsg=to=>to&&fById(to)?'Przeniesiono do „'+fById(to).name+'”':'Przeniesiono do „Bez folderu”';
+
+/* ---------- menu akcji (arkusz od dołu) ---------- */
+let asId=null;
+function openActions(id,panel){
+  const r=reels.find(x=>x.id===id);if(!r) return;
+  asId=id;
+  const p=P[r.platform]||P.other;
+  $('#as_t').textContent=r.title||autoTitle(r.platform,r.author);
+  $('#as_s').textContent=[p.n,r.author,fById(r.folder)?.name||'Bez folderu'].filter(Boolean).join(' · ');
+  if(panel==='move'){
+    const fs=folders.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'pl'));
+    $('#as_l').innerHTML=`<li><button data-a="back">${I.back}Wróć</button></li>`+
+      [{id:'',name:'Bez folderu'},...fs].map(f=>`<li><button data-a="to" data-f="${esc(f.id)}">${f.id?`<span class="dot" style="background:${esc(f.color||COLORS[0])}"></span>`:I.inbox}<span>${esc(f.name)}</span>${(r.folder||'')===f.id?'<span class="chk" aria-label="obecny">✓</span>':''}</button></li>`).join('')+
+      `<li><button data-a="newf">${I.plus}Nowy folder…</button></li>`;
+  } else {
+    $('#as_l').innerHTML=[
+      `<li><a href="${esc(r.url)}" target="_blank" rel="noopener" data-a="open">${I.open}Otwórz w ${esc(p.n)}</a></li>`,
+      `<li><button data-a="move">${I.folder}Przenieś do folderu</button></li>`,
+      `<li><button data-a="fav">${r.fav?I.star:I.starO}${r.fav?'Usuń z ulubionych':'Dodaj do ulubionych'}</button></li>`,
+      `<li><button data-a="edit">${I.edit}Edytuj lub dodaj okładkę</button></li>`,
+      `<li><button data-a="copy">${I.copy}Kopiuj link</button></li>`,
+      `<li><button data-a="del" class="danger">${I.del}Usuń rolkę</button></li>`
+    ].join('');
+  }
+  if(!$('#as').open) $('#as').showModal();
+  const first=$('#as_l [data-a]');first&&first.focus({preventScroll:true});
+}
+$('#as_l').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b) return;
+  const r=reels.find(x=>x.id===asId);
+  const a=b.dataset.a;
+  if(!r||a==='open'){$('#as').close();return}
+  if(a==='move'){openActions(r.id,'move');return}
+  if(a==='back'){openActions(r.id);return}
+  $('#as').close();
+  if(a==='to'){const to=b.dataset.f||'';if((r.folder||'')!==to){await putReel({...r,folder:to});toast(movedMsg(to))}return}
+  if(a==='newf'){openFolder(null,fid=>{const cur=reels.find(x=>x.id===r.id);if(cur){putReel({...cur,folder:fid});toast(movedMsg(fid))}});return}
+  if(a==='fav'){putReel({...r,fav:!r.fav});return}
+  if(a==='edit'){openReel(r);return}
+  if(a==='copy'){copyLink(r.url);return}
+  if(a==='del'){const copy={...r};await delReel(r.id);toast('Usunięto rolkę','Cofnij',()=>putReel(copy))}
+});
+
+/* ---------- pomoc ---------- */
+const openHelp=()=>{if(!$('#hd').open)$('#hd').showModal()};
+$('#helpBtn').addEventListener('click',openHelp);
+document.addEventListener('click',e=>{if(e.target.closest('[data-help]'))openHelp()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+/* ---------- przeciąganie ---------- */
+let dragId=null;
+$('#grid').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');try{e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'}catch{}});
+$('#grid').addEventListener('dragend',e=>{const c=e.target.closest('.card');c&&c.classList.remove('drag');dragId=null;document.querySelectorAll('.fi.drop').forEach(x=>x.classList.remove('drop'))});
+const side=document.querySelector('.side');
+side.addEventListener('dragover',e=>{const t=e.target.closest('[data-drop]');if(t&&dragId){e.preventDefault();document.querySelectorAll('.fi.drop').forEach(x=>x!==t&&x.classList.remove('drop'));t.classList.add('drop')}});
+side.addEventListener('dragleave',e=>{const t=e.target.closest('[data-drop]');if(t&&!t.contains(e.relatedTarget))t.classList.remove('drop')});
+side.addEventListener('drop',e=>{
+  const t=e.target.closest('[data-drop]');if(!t||!dragId) return;e.preventDefault();t.classList.remove('drop');
+  const r=reels.find(x=>x.id===dragId);const to=t.dataset.drop||'';
+  if(r&&r.folder!==to){putReel({...r,folder:to});toast(to?'Przeniesiono do „'+fById(to).name+'”':'Przeniesiono do „Bez folderu”')}
+});
+
+/* ---------- wklejanie w dowolnym miejscu ---------- */
+document.addEventListener('paste',e=>{
+  if(e.target.closest('input,textarea,dialog')) return;
+  const t=(e.clipboardData||window.clipboardData)?.getData('text');
+  if(t&&parse(t)){e.preventDefault();$('#qurl').value=t.trim();$('#qurl').focus();$('#qmsg').className='qmsg';$('#qmsg').textContent='Wklejono link. Stuknij Zapisz.'}
+});
+
+/* ---------- przykłady (tylko na żądanie) ---------- */
+async function demo(){
+  const now=Date.now(),f1='f'+uidGen(),f2='f'+uidGen()+'b';
+  await putFolder({id:f1,name:'Przepisy',color:'#a8551b',created:now});
+  await putFolder({id:f2,name:'Trening',color:'#1f7a8c',created:now});
+  const ex=[
+    ['https://www.tiktok.com/@kuchnia.na.szybko/video/7301234567890123456','Ramen w 15 minut',f1,'gotowanie, szybkie','Bulion z miso, jajko 6:30 min.',true],
+    ['https://www.instagram.com/reel/C1aBcDeFgHi/','Focaccia bez zagniatania',f1,'pieczenie','',false],
+    ['https://www.youtube.com/shorts/aB3dE5fG7hI','Mobilność bioder — 5 ćwiczeń',f2,'rozciąganie','Robić po bieganiu.',false],
+    ['https://www.tiktok.com/@trener.ola/video/7309876543210987654','Plank: najczęstsze błędy',f2,'core','',true],
+    ['https://x.com/designnotes/status/1734567890123456789','Animacja przycisku w CSS','','frontend, inspiracja','',false]
+  ];
+  for(let i=0;i<ex.length;i++){
+    const [u,t,f,tg,n,fav]=ex[i],p=parse(u);
+    await putReel({id:uidGen()+i,url:p.url,platform:p.platform,author:p.author,title:t,note:n,tags:tagsOf(tg),folder:f,fav,asset:null,created:now-i*3600e3,sample:true});
+  }
+  toast('Wstawiono przykładowe rolki (linki są zmyślone)');
+}
+
+/* ---------- start ---------- */
+function firstRunHelp(){
+  try{
+    if(reels.length||localStorage.getItem('moje-rolki-help'))return;
+    if(!matchMedia('(max-width:600px)').matches)return;
+    localStorage.setItem('moje-rolki-help','1');
+    openHelp();
+  }catch{}
+}
+render();
+(async()=>{
+  const goLocal=msg=>{if(mode!=='init')return;mode='local';lsLoad();status(msg);render();firstRunHelp()};
+  const timer=setTimeout(()=>goLocal('Magazyn nie odpowiada — rolki zapisują się tylko w tej przeglądarce.'),10000);
+  try{
+    const use=window.claude&&window.claude.use;
+    if(!use){clearTimeout(timer);goLocal('Tryb lokalny — rolki zapisują się tylko w tej przeglądarce.');return}
+    const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    window.claude.use('assets').then(a=>{assets=a||null}).catch(()=>{});
+    if(!d||!u){clearTimeout(timer);goLocal('Zaloguj się, by zapisywać rolki na koncie. Na razie zapis tylko w tej przeglądarce.');return}
+    uid=await u.id();db=d;
+    let gotR=false,gotF=false;
+    let first=true;
+    const ready=()=>{if(gotR&&gotF){clearTimeout(timer);if(mode==='init'||mode==='local'){mode='db';status('')}render();
+      if(first){first=false;firstRunHelp()}}};
+    db.collection('data/users/'+uid).onSnapshot(s=>{reels=s.docs.map(x=>({...x.data(),id:x.data().id||x.id}));gotR=true;ready()},err=>{console.error(err);clearTimeout(timer);goLocal('Nie udało się wczytać rolek z konta — zapis tylko w tej przeglądarce.')});
+    db.collection('data/users/'+uid+'/lists/folders').onSnapshot(s=>{folders=s.docs.map(x=>({...x.data(),id:x.data().id||x.id}));gotF=true;ready()},err=>{console.error(err);gotF=true;ready()});
+  }catch(e){console.error(e);clearTimeout(timer);goLocal('Tryb lokalny — rolki zapisują się tylko w tej przeglądarce.')}
+})();
+}
+</script>
+</body>
+</html>
